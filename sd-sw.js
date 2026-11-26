@@ -1,4 +1,4 @@
-/* Stock Desk 推播背景程式 v1
+/* Stock Desk 推播背景程式 v2(v2:要動作的通知在 App 圖示加紅點數字;打開 App 歸零)
    放在 GitHub 上、跟 index.html 同一層(檔名要是 sd-sw.js)。它只做兩件事:
    1. 收到推播(內容是空的,只是叫醒)→ 用存在這台裝置的「通知碼」向你的 Apps Script 拿提醒文字 → 顯示通知。
    2. 點通知 → 打開 Stock Desk 並跳到對應的頁面。
@@ -19,6 +19,7 @@ async function sdOnPush(){
   if(!show.length)show=[{t:'Stock Desk',b:'有新的提醒，點開查看。',tag:'sd',go:''}];   /* 拿不到文字時也要顯示,不然 iPhone 會停掉推播 */
   if(list.length)await sdPut('seen',Math.max.apply(null,list.map(function(m){return +m.at||0})));
   show=show.slice(-3);
+  try{var nA=show.filter(function(m){return +m.a===1}).length;if(nA){var bd=(+(await sdGet('bdg'))||0)+nA;await sdPut('bdg',bd);if(self.navigator&&self.navigator.setAppBadge)await self.navigator.setAppBadge(bd)}}catch(e){}
   for(var i=0;i<show.length;i++){var m=show[i];await self.registration.showNotification(String(m.t||'Stock Desk'),{body:String(m.b||''),tag:String(m.tag||'sd'),data:{go:String(m.go||'')},icon:'icon.png',badge:'icon.png'})}
 }
 self.addEventListener('push',function(e){e.waitUntil(sdOnPush())});
